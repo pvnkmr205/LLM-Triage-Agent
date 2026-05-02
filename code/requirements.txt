@@ -1,0 +1,8 @@
+openai
+pandas
+python-dotenv
+rank-bm25
+numpy
+rich
+langchain-text-splitters
+langchain-core

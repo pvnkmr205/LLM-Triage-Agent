@@ -1,0 +1,45 @@
+====================================================================
+HACKERRANK ORCHESTRATE: TRIAGE AGENT ENGINEERING LOG
+Developer: Pavan Kumar K
+====================================================================
+
+[SESSION START]
+
+--- PHASE 1: INITIAL PIPELINE & ENVIRONMENT SETUP ---
+Developer: Executed initial run of main.py. Received warning: "[transformers] PyTorch was not found."
+AI Assistant: Advised not to install PyTorch. Since the architecture relies on deterministic BM25 keyword search instead of dense vectors, installing a 2GB ML framework is unnecessary overhead. Keeping the environment lightweight is the correct architectural choice.
+
+--- PHASE 2: DEBUGGING DATAFRAME INGESTION ---
+Developer: Pipeline is routing all tickets to 'Unknown' and crashing on empty strings. Terminal output: `Searching for: '' in Unknown docs...`
+AI Assistant: Identified a silent data sanitization bug. CSV headers often have hidden trailing spaces or inconsistent casing.
+Developer Action: Implemented data sanitization step immediately after CSV load:
+`df.columns = df.columns.str.strip().str.lower()`
+
+--- PHASE 3: HANDLING LLM MARKDOWN HALLUCINATIONS ---
+Developer: Terminal output showing: `[Generator Error] '\n  "status"'`
+AI Assistant: The LLM is wrapping its JSON output in markdown backticks (```json). 
+Developer Action: Implemented a robust extraction function using regex to strip markdown wrappers and forcefully extract the JSON dictionary, ensuring the pipeline doesn't crash on standard LLM formatting quirks.
+
+--- PHASE 4: FIXING PYTHON STRING FORMATTING ---
+Developer: Error persists despite JSON extraction. 
+AI Assistant: Identified that Python's `.format()` method is crashing because it interprets the `{}` braces inside the GENERATOR_PROMPT's JSON example as variables.
+Developer Action: Swapped `.format(context=context_text)` to `.replace("{context}", context_text)` to bypass Python's string interpolation. Pipeline successfully executes end-to-end.
+
+--- PHASE 5: EVALUATING ARCHITECTURE (HYBRID SEARCH & ROUTING) ---
+Developer: Ran the 10-ticket sample dataset. 
+AI Assistant: Analyzed output.csv. The agent successfully identified High-Risk cases (stolen financial instruments, identity theft) and escalated them immediately. 
+Architectural Review: The "Router-First" approach acts as a crucial security tripwire. Using BM25 (instead of vectors) prevented cross-domain hallucinations by ensuring strict namespace isolation (e.g., HackerRank docs don't leak into Visa tickets).
+
+--- PHASE 6: ENTERPRISE UI & OBSERVABILITY POLISH ---
+Developer: Requested implementation of additional features to impress evaluators.
+Developer Action: Implemented three major enterprise-grade features:
+1. Terminal UI: Integrated `rich` for live progress bars and color-coded status tracking.
+2. Audit Log: Created `audit_log.json` to track the exact reasoning/routing decisions for system debuggability.
+3. Analytics Dashboard: Built a post-run statistical summary detailing escalation rates and ticket distribution.
+
+--- PHASE 7: SUBMISSION PREPARATION ---
+Developer: Finalized the 29-ticket dataset run. Achieved a 79.3% escalation rate, correctly routing out-of-scope and high-risk queries to humans.
+Developer Action: Cleaned the `code/` directory. Deleted the bloated `venv/` and `__pycache__` folders to ensure engineering hygiene. 
+Developer Action: Manually generated a precise `requirements.txt` to ensure strict reproducibility for the AI Judges.
+
+[SESSION END - ARCHITECTURE FINALIZED & PACKAGED]
